@@ -5,8 +5,13 @@ name: NuGet update watch
 # Dependabot can't track them. All Google.* references are checked, since the transitive
 # packages release independently of Google.Cloud.Storage.V1.
 #
-# Not checked: Newtonsoft.Json (its version follows the OutSystems platform) and System.* /
-# Microsoft.* (already well above the SDK's minimums). Both are updated by hand.
+# The run fails when a package could not be checked, so an unreachable NuGet never looks like
+# "everything is up to date".
+#
+# Not checked:
+#   Newtonsoft.Json       - its version follows the OutSystems platform.
+#   System.*, Microsoft.* - updated only when a Google package needs it (step 1 of the issue).
+#   OutSystems.*          - platform assemblies; they are not published on NuGet.
 
 on:
   schedule:
@@ -32,14 +37,21 @@ jobs:
           set -euo pipefail
           CSPROJ=Source/NET/GoogleCloudStorage_ext.csproj
           OUTDATED=""
+          FAILED=""
 
           # "Name|Version" for every Google.* assembly reference in the csproj
+          REFS=$(grep -oP '<Reference Include="\KGoogle[^,]*, Version=[0-9.]+' "$CSPROJ" | sed 's/, Version=/|/') || {
+            echo "::error::no Google.* reference found in $CSPROJ"; exit 1; }
+
           while IFS='|' read -r NAME CURRENT; do
-            [ -z "$NAME" ] && continue
             PKG=$(echo "$NAME" | tr '[:upper:]' '[:lower:]')
-            LATEST=$(curl -sf "https://api.nuget.org/v3-flatcontainer/$PKG/index.json" \
-              | jq -r '[.versions[] | select(test("-") | not)] | last') || {
-                echo "::warning::could not query NuGet for $NAME"; continue; }
+            LATEST=$(curl -sf --retry 3 --retry-all-errors "https://api.nuget.org/v3-flatcontainer/$PKG/index.json" \
+              | jq -r '.versions[] | select(test("-") | not)' | sort -V | tail -1) || LATEST=""
+            if [ -z "$LATEST" ]; then
+              echo "::error::could not get the latest stable version of $NAME from NuGet"
+              FAILED="$FAILED $NAME"
+              continue
+            fi
 
             # csproj carries 4-part assembly versions (1.76.0.0); NuGet often
             # publishes 3-part (1.76.0). Treat "X.Y.Z" and "X.Y.Z.0" as equal.
@@ -53,12 +65,17 @@ jobs:
             fi
             echo "OUTDATED  $NAME $CURRENT -> $LATEST"
             OUTDATED="${OUTDATED}- \`$NAME\`: **$CURRENT** -> **$LATEST**"$'\n'
-          done < <(grep -oP '<Reference Include="\KGoogle[^,]*, Version=[0-9.]+' "$CSPROJ" \
-                   | sed 's/, Version=/|/')
+          done <<< "$REFS"
+
+          # Called last, so that updates already found are still reported.
+          finish() {
+            if [ -n "$FAILED" ]; then echo "Could not check:$FAILED"; exit 1; fi
+            exit 0
+          }
 
           if [ -z "$OUTDATED" ]; then
-            echo "All bundled Google packages are up to date."
-            exit 0
+            echo "No Google package update to report."
+            finish
           fi
 
           # One open issue at a time; refresh its body if the set changed.
@@ -67,10 +84,11 @@ jobs:
 
           $OUTDATED
           Update steps (see CONTRIBUTING.md):
-          1. Download each package's \`net462\` asset and replace the DLL/XML pair in \`Source/NET/Bin/\`.
-          2. Update the matching \`<Reference ... Version=...>\` in \`GoogleCloudStorage_ext.csproj\`.
-          3. Build and run \`tests/run-tests.ps1\` - all checks must pass.
-          4. Republish via Integration Studio.
+          1. Update the packages as one set: read each new package's \`net462\` dependencies on NuGet and also update any bundled \`Google.*\`, \`Microsoft.*\` or \`System.*\` package below the version they need.
+          2. Download each package's \`net462\` asset and replace the DLL/XML pair in \`Source/NET/Bin/\`.
+          3. Update the matching \`<Reference ... Version=...>\` in \`GoogleCloudStorage_ext.csproj\` and the version in \`THIRD-PARTY-NOTICES.md\`.
+          4. Build and run \`tests/run-tests.ps1\` - all checks must pass.
+          5. Republish via Integration Studio.
 
           Release notes: https://github.com/googleapis/google-cloud-dotnet/releases"
 
@@ -81,3 +99,4 @@ jobs:
           else
             gh issue create --title "$TITLE" --body "$BODY"
           fi
+          finish

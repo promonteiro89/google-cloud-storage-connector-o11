@@ -2,6 +2,22 @@
 
 All notable changes to the Google Cloud Storage Connector for OutSystems 11 are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [2.0.1] - 2026-12-23
+
+Updates the bundled Google Cloud Storage SDK and the Microsoft packages it needs. No action, input or output changes: a drop-in replacement for 2.0.0.
+
+### Changed
+
+- Google.Cloud.Storage.V1 5.0.0 -> 5.1.0.
+- Google.Apis, Google.Apis.Auth and Google.Apis.Core 1.78.0 -> 1.80.0. These versions no longer follow HTTP redirects by default and check the address and progress of resumable uploads more strictly.
+- Google.Apis.Storage.v1 1.77.0.4299 -> 1.79.0.4338.
+- Google.Api.Gax and Google.Api.Gax.Rest 4.15.2 -> 4.16.2.
+- Microsoft.Bcl.AsyncInterfaces, Microsoft.Extensions.DependencyInjection.Abstractions and System.Diagnostics.DiagnosticSource 10.0.12 -> 10.0.16. Google.Api.Gax 4.16.2 needs Microsoft.Bcl.AsyncInterfaces 10.0.16; the three are kept on the same version.
+
+### Repository
+
+- The monthly NuGet watch fails when it can't check a package, instead of reporting that everything is up to date.
+
 ## [2.0.0] - 2026-11-17
 
 Safer defaults and a few additions apps asked for. This release is breaking; see Migration.

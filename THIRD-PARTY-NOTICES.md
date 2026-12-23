@@ -4,17 +4,17 @@ The Google Cloud Storage Connector for OutSystems 11 is licensed under the [MIT 
 
 | Assembly | Version | Licence | Source |
 |:--|:--|:--|:--|
-| Google.Cloud.Storage.V1 | 5.0.0.0 | [Apache-2.0](licenses/Apache-2.0.txt) | https://github.com/googleapis/google-cloud-dotnet |
-| Google.Apis | 1.78.0.0 | [Apache-2.0](licenses/Apache-2.0.txt) | https://github.com/googleapis/google-api-dotnet-client |
-| Google.Apis.Auth | 1.78.0.0 | [Apache-2.0](licenses/Apache-2.0.txt) | https://github.com/googleapis/google-api-dotnet-client |
-| Google.Apis.Core | 1.78.0.0 | [Apache-2.0](licenses/Apache-2.0.txt) | https://github.com/googleapis/google-api-dotnet-client |
-| Google.Apis.Storage.v1 | 1.77.0.4299 | [Apache-2.0](licenses/Apache-2.0.txt) | https://github.com/googleapis/google-api-dotnet-client |
-| Google.Api.Gax | 4.15.2.0 | [BSD-3-Clause](licenses/Google.Api.Gax-BSD-3-Clause.txt) | https://github.com/googleapis/gax-dotnet |
-| Google.Api.Gax.Rest | 4.15.2.0 | [BSD-3-Clause](licenses/Google.Api.Gax-BSD-3-Clause.txt) | https://github.com/googleapis/gax-dotnet |
+| Google.Cloud.Storage.V1 | 5.1.0.0 | [Apache-2.0](licenses/Apache-2.0.txt) | https://github.com/googleapis/google-cloud-dotnet |
+| Google.Apis | 1.80.0.0 | [Apache-2.0](licenses/Apache-2.0.txt) | https://github.com/googleapis/google-api-dotnet-client |
+| Google.Apis.Auth | 1.80.0.0 | [Apache-2.0](licenses/Apache-2.0.txt) | https://github.com/googleapis/google-api-dotnet-client |
+| Google.Apis.Core | 1.80.0.0 | [Apache-2.0](licenses/Apache-2.0.txt) | https://github.com/googleapis/google-api-dotnet-client |
+| Google.Apis.Storage.v1 | 1.79.0.4338 | [Apache-2.0](licenses/Apache-2.0.txt) | https://github.com/googleapis/google-api-dotnet-client |
+| Google.Api.Gax | 4.16.2.0 | [BSD-3-Clause](licenses/Google.Api.Gax-BSD-3-Clause.txt) | https://github.com/googleapis/gax-dotnet |
+| Google.Api.Gax.Rest | 4.16.2.0 | [BSD-3-Clause](licenses/Google.Api.Gax-BSD-3-Clause.txt) | https://github.com/googleapis/gax-dotnet |
 | Newtonsoft.Json | 13.0.0.0 | [MIT](licenses/Newtonsoft.Json-MIT.txt) | https://github.com/JamesNK/Newtonsoft.Json |
-| Microsoft.Bcl.AsyncInterfaces | 10.0.0.12 | [MIT](licenses/dotnet-MIT.txt) | https://github.com/dotnet/runtime |
-| Microsoft.Extensions.DependencyInjection.Abstractions | 10.0.0.12 | [MIT](licenses/dotnet-MIT.txt) | https://github.com/dotnet/runtime |
-| System.Diagnostics.DiagnosticSource | 10.0.0.12 | [MIT](licenses/dotnet-MIT.txt) | https://github.com/dotnet/runtime |
+| Microsoft.Bcl.AsyncInterfaces | 10.0.0.16 | [MIT](licenses/dotnet-MIT.txt) | https://github.com/dotnet/runtime |
+| Microsoft.Extensions.DependencyInjection.Abstractions | 10.0.0.16 | [MIT](licenses/dotnet-MIT.txt) | https://github.com/dotnet/runtime |
+| System.Diagnostics.DiagnosticSource | 10.0.0.16 | [MIT](licenses/dotnet-MIT.txt) | https://github.com/dotnet/runtime |
 | System.Buffers | 4.0.5.0 | [MIT](licenses/dotnet-MIT.txt) | https://github.com/dotnet/maintenance-packages |
 | System.Memory | 4.0.5.0 | [MIT](licenses/dotnet-MIT.txt) | https://github.com/dotnet/maintenance-packages |
 | System.Numerics.Vectors | 4.1.6.0 | [MIT](licenses/dotnet-MIT.txt) | https://github.com/dotnet/maintenance-packages |
