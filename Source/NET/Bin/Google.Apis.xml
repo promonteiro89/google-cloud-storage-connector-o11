@@ -305,6 +305,12 @@
             <see cref="M:Google.Apis.Requests.BatchRequest.#ctor(Google.Apis.Services.IClientService,System.String)"/> for more information.
             </summary>
         </member>
+        <member name="M:Google.Apis.Requests.BatchRequest.GetDefaultBatchUrl(Google.Apis.Services.IClientService)">
+            <summary>
+            Gets the batch URL of the given service. A service with no batch URL uses the default batch URL,
+            in the universe domain of the service.
+            </summary>
+        </member>
         <member name="M:Google.Apis.Requests.BatchRequest.#ctor(Google.Apis.Services.IClientService,System.String)">
             <summary>
             Constructs a new batch request using the given service. The service's HTTP client is used to create a 
@@ -758,6 +764,12 @@
         <member name="F:Google.Apis.Services.BaseClientService.Logger">
             <summary>The class logger.</summary>
         </member>
+        <member name="F:Google.Apis.Services.BaseClientService._environmentVariableProvider">
+            <summary>
+            Environment Variable provider. Set from <see cref="P:Google.Apis.Services.BaseClientService.Initializer.EnvironmentVariableProvider"/>
+            if not null, otherwise <c>Environment.GetEnvironmentVariable</c>.
+            </summary>
+        </member>
         <member name="F:Google.Apis.Services.BaseClientService.DefaultMaxUrlLength">
             <summary>The default maximum allowed length of a URL string for GET requests.</summary>
         </member>
@@ -769,6 +781,11 @@
             Gets or sets the factory for creating <see cref="T:System.Net.Http.HttpClient"/> instance. If this 
             property is not set the service uses a new <see cref="T:Google.Apis.Http.HttpClientFactory"/> instance.
             </summary>
+            <remarks>
+            Custom <see cref="T:Google.Apis.Http.IHttpClientFactory"/> implementations should disable automatic HTTP redirects on the
+            underlying <see cref="T:System.Net.Http.HttpMessageHandler"/> (for example,
+            <see cref="P:System.Net.Http.HttpClientHandler.AllowAutoRedirect"/> set to <c>false</c>).
+            </remarks>
         </member>
         <member name="P:Google.Apis.Services.BaseClientService.Initializer.HttpClientInitializer">
             <summary>
@@ -846,6 +863,12 @@
             <summary>
             Determines whether request parameters are validated (client-side) by default.
             Defaults to true. This can be overridden on a per-request basis using <see cref="P:Google.Apis.Requests.ClientServiceRequest`1.ValidateParameters"/>.
+            </summary>
+        </member>
+        <member name="P:Google.Apis.Services.BaseClientService.Initializer.EnvironmentVariableProvider">
+            <summary>
+            Environment Variable provider. Sets <see cref="F:Google.Apis.Services.BaseClientService._environmentVariableProvider"/>
+            downstream in <see cref="T:Google.Apis.Services.BaseClientService"/>. Only used for testing.
             </summary>
         </member>
         <member name="M:Google.Apis.Services.BaseClientService.Initializer.#ctor">
@@ -1144,6 +1167,9 @@
         <member name="F:Google.Apis.Upload.ResumableUpload.ZeroByteContentRangeHeader">
             <summary>Content-Range header value for the body upload of zero length files.</summary>
         </member>
+        <member name="F:Google.Apis.Upload.ResumableUpload.MaxConsecutiveNonAdvancingResponses">
+            <summary>Maximum consecutive chunk iterations returning 308 without server progress.</summary>
+        </member>
         <member name="F:Google.Apis.Upload.ResumableUpload.DefaultGoogleApiClientHeader">
             <summary>
             The x-goog-api-client header value used for resumable uploads initiated without any options or an HttpClient.
@@ -1433,7 +1459,7 @@
             <summary>Uploads the next chunk of data to the server.</summary>
             <returns><c>True</c> if the entire media has been completely uploaded.</returns>
         </member>
-        <member name="M:Google.Apis.Upload.ResumableUpload.HandleResponse(System.Net.Http.HttpResponseMessage)">
+        <member name="M:Google.Apis.Upload.ResumableUpload.HandleResponse(System.Net.Http.HttpResponseMessage,System.Boolean,System.Boolean)">
             <summary>Handles a media upload HTTP response.</summary>
             <returns><c>True</c> if the entire media has been completely uploaded.</returns>
         </member>
@@ -1453,8 +1479,11 @@
         <member name="M:Google.Apis.Upload.ResumableUpload.PrepareBufferKnownSizeAsync(System.IO.Stream,System.Threading.CancellationToken)">
             <summary>Prepares the given request with the next chunk in case the steam length is known.</summary>
         </member>
-        <member name="M:Google.Apis.Upload.ResumableUpload.GetNextByte(System.String)">
-            <summary>Returns the next byte index need to be sent.</summary>
+        <member name="M:Google.Apis.Upload.ResumableUpload.GetNextByte(System.Net.Http.HttpResponseMessage,System.Boolean)">
+            <summary>Extracts and validates the next byte offset from a 308 response's Range header.</summary>
+        </member>
+        <member name="M:Google.Apis.Upload.ResumableUpload.TryParseRangeNextByte(System.String,System.Int64,System.Int64@)">
+            <summary>Parses a 308 Range header value (<c>bytes=0-N</c> or <c>bytes 0-N</c>) into the next byte offset.</summary>
         </member>
         <member name="M:Google.Apis.Upload.ResumableUpload.GetContentRangeHeader(System.Int64,System.Int64)">
             <summary>
@@ -1684,6 +1713,11 @@
             <summary>
             Gets or sets the HTTP client to use when starting the upload sessions and uploading data.
             </summary>
+            <remarks>
+            Custom <see cref="T:System.Net.Http.HttpClient"/> instances should disable automatic HTTP redirects on the
+            underlying <see cref="T:System.Net.Http.HttpMessageHandler"/> (for example,
+            <see cref="P:System.Net.Http.HttpClientHandler.AllowAutoRedirect"/> set to <c>false</c>).
+            </remarks>
         </member>
         <member name="P:Google.Apis.Upload.ResumableUploadOptions.ModifySessionInitiationRequest">
             <summary>

@@ -289,42 +289,13 @@
         <member name="M:Google.Apis.Storage.v1.AnywhereCachesResource.ListRequest.InitParameters">
             <summary>Initializes List parameter list.</summary>
         </member>
-        <member name="M:Google.Apis.Storage.v1.AnywhereCachesResource.Pause(System.String,System.String)">
-            <summary>Pauses an Anywhere Cache instance.</summary>
-            <param name="bucket">Name of the parent bucket.</param>
-            <param name="anywhereCacheId">The ID of requested Anywhere Cache instance.</param>
-        </member>
-        <member name="T:Google.Apis.Storage.v1.AnywhereCachesResource.PauseRequest">
-            <summary>Pauses an Anywhere Cache instance.</summary>
-        </member>
-        <member name="M:Google.Apis.Storage.v1.AnywhereCachesResource.PauseRequest.#ctor(Google.Apis.Services.IClientService,System.String,System.String)">
-            <summary>Constructs a new Pause request.</summary>
-        </member>
-        <member name="P:Google.Apis.Storage.v1.AnywhereCachesResource.PauseRequest.Bucket">
-            <summary>Name of the parent bucket.</summary>
-        </member>
-        <member name="P:Google.Apis.Storage.v1.AnywhereCachesResource.PauseRequest.AnywhereCacheId">
-            <summary>The ID of requested Anywhere Cache instance.</summary>
-        </member>
-        <member name="P:Google.Apis.Storage.v1.AnywhereCachesResource.PauseRequest.MethodName">
-            <summary>Gets the method name.</summary>
-        </member>
-        <member name="P:Google.Apis.Storage.v1.AnywhereCachesResource.PauseRequest.HttpMethod">
-            <summary>Gets the HTTP method.</summary>
-        </member>
-        <member name="P:Google.Apis.Storage.v1.AnywhereCachesResource.PauseRequest.RestPath">
-            <summary>Gets the REST path.</summary>
-        </member>
-        <member name="M:Google.Apis.Storage.v1.AnywhereCachesResource.PauseRequest.InitParameters">
-            <summary>Initializes Pause parameter list.</summary>
-        </member>
         <member name="M:Google.Apis.Storage.v1.AnywhereCachesResource.Resume(System.String,System.String)">
-            <summary>Resumes a paused or disabled Anywhere Cache instance.</summary>
+            <summary>Resumes a disabled Anywhere Cache instance.</summary>
             <param name="bucket">Name of the parent bucket.</param>
             <param name="anywhereCacheId">The ID of requested Anywhere Cache instance.</param>
         </member>
         <member name="T:Google.Apis.Storage.v1.AnywhereCachesResource.ResumeRequest">
-            <summary>Resumes a paused or disabled Anywhere Cache instance.</summary>
+            <summary>Resumes a disabled Anywhere Cache instance.</summary>
         </member>
         <member name="M:Google.Apis.Storage.v1.AnywhereCachesResource.ResumeRequest.#ctor(Google.Apis.Services.IClientService,System.String,System.String)">
             <summary>Constructs a new Resume request.</summary>
@@ -5127,7 +5098,10 @@
             <summary><seealso cref="T:System.DateTime"/> representation of <see cref="P:Google.Apis.Storage.v1.Data.AnywhereCache.CreateTimeRaw"/>.</summary>
         </member>
         <member name="P:Google.Apis.Storage.v1.Data.AnywhereCache.Id">
-            <summary>The ID of the resource, including the project number, bucket name and anywhere cache ID.</summary>
+            <summary>
+            The ID of the resource, including the bucket name and Anywhere Cache ID, in the format
+            {bucket}/{anywhereCacheId}. For example, example-bucket/us-east1-b.
+            </summary>
         </member>
         <member name="P:Google.Apis.Storage.v1.Data.AnywhereCache.IngestOnWrite">
             <summary>Specifies whether objects are ingested into the cache upon write.</summary>
@@ -6039,6 +6013,9 @@
         <member name="P:Google.Apis.Storage.v1.Data.BucketStorageLayout.LocationType">
             <summary>The type of the bucket location.</summary>
         </member>
+        <member name="P:Google.Apis.Storage.v1.Data.BucketStorageLayout.RapidCacheInfo">
+            <summary>The Rapid Cache configuration for the bucket.</summary>
+        </member>
         <member name="P:Google.Apis.Storage.v1.Data.BucketStorageLayout.ETag">
             <summary>The ETag of the item.</summary>
         </member>
@@ -6053,6 +6030,15 @@
         </member>
         <member name="P:Google.Apis.Storage.v1.Data.BucketStorageLayout.HierarchicalNamespaceData.Enabled">
             <summary>When set to true, hierarchical namespace is enabled for this bucket.</summary>
+        </member>
+        <member name="T:Google.Apis.Storage.v1.Data.BucketStorageLayout.RapidCacheInfoData">
+            <summary>The Rapid Cache configuration for the bucket.</summary>
+        </member>
+        <member name="P:Google.Apis.Storage.v1.Data.BucketStorageLayout.RapidCacheInfoData.CacheType">
+            <summary>
+            The type of cache in the bucket. Set to `rapid-cache` or `rapid-cache-ultra`, only if there is a cache
+            present.
+            </summary>
         </member>
         <member name="T:Google.Apis.Storage.v1.Data.Buckets">
             <summary>A list of buckets.</summary>
@@ -6829,6 +6815,12 @@
         <member name="P:Google.Apis.Storage.v1.Data.Object.Updated">
             <summary><seealso cref="T:System.DateTime"/> representation of <see cref="P:Google.Apis.Storage.v1.Data.Object.UpdatedRaw"/>.</summary>
         </member>
+        <member name="P:Google.Apis.Storage.v1.Data.Object.ZonalAvailabilityInfo">
+            <summary>
+            Information about the object's availability in Rapid Cache Ultra (RCU) zonal caches. This field will only
+            populate once the object is loaded into the cache.
+            </summary>
+        </member>
         <member name="T:Google.Apis.Storage.v1.Data.Object.ContextsData">
             <summary>
             User-defined or system-defined object contexts. Each object context is a key-payload pair, where the key
@@ -6872,6 +6864,18 @@
         </member>
         <member name="P:Google.Apis.Storage.v1.Data.Object.RetentionData.RetainUntilTime">
             <summary><seealso cref="T:System.DateTime"/> representation of <see cref="P:Google.Apis.Storage.v1.Data.Object.RetentionData.RetainUntilTimeRaw"/>.</summary>
+        </member>
+        <member name="T:Google.Apis.Storage.v1.Data.Object.ZonalAvailabilityInfoData">
+            <summary>
+            Information about the object's availability in Rapid Cache Ultra (RCU) zonal caches. This field will only
+            populate once the object is loaded into the cache.
+            </summary>
+        </member>
+        <member name="P:Google.Apis.Storage.v1.Data.Object.ZonalAvailabilityInfoData.AvailableZones">
+            <summary>
+            A list of zones where the object has a zonal copy. The zone names are expected to be in lower-dash case
+            format (e.g., 'us-central1-a').
+            </summary>
         </member>
         <member name="T:Google.Apis.Storage.v1.Data.ObjectAccessControl">
             <summary>An access-control entry.</summary>
@@ -7140,7 +7144,10 @@
             <summary><seealso cref="T:System.DateTime"/> representation of <see cref="P:Google.Apis.Storage.v1.Data.RapidCache.CreateTimeRaw"/>.</summary>
         </member>
         <member name="P:Google.Apis.Storage.v1.Data.RapidCache.Id">
-            <summary>The ID of the resource, including the project number, bucket name and rapid cache ID.</summary>
+            <summary>
+            The ID of the resource, including the bucket name and Rapid Cache ID, in the format {bucket}/{rapidCacheId}.
+            For example, example-bucket/us-east1-b.
+            </summary>
         </member>
         <member name="P:Google.Apis.Storage.v1.Data.RapidCache.IngestOnWrite">
             <summary>Specifies whether objects are ingested into the cache upon write.</summary>

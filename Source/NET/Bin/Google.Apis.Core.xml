@@ -276,6 +276,12 @@
             Key for request specific max retries.
             </summary>
         </member>
+        <member name="F:Google.Apis.Http.ConfigurableMessageHandler.HasCrossedOriginKey">
+            <summary>
+            Key for indicating in an <see cref="T:System.Net.Http.HttpRequestMessage"/> options whether the request has followed a redirect
+            to a different origin than its initial request URI.
+            </summary>
+        </member>
         <member name="F:Google.Apis.Http.ConfigurableMessageHandler.ApiVersion">
             <summary>The current API version of this client library.</summary>
         </member>
@@ -375,8 +381,26 @@
         <member name="P:Google.Apis.Http.ConfigurableMessageHandler.FollowRedirect">
             <summary>
             Gets or sets whether the handler should follow a redirect when a redirect response is received. Default 
-            value is <c>true</c>.
+            value is <c>false</c>.
             </summary>
+        </member>
+        <member name="P:Google.Apis.Http.ConfigurableMessageHandler.AllowCrossOriginRedirects">
+            <summary>
+            Gets or sets whether redirects to a different origin may be followed when <see cref="P:Google.Apis.Http.ConfigurableMessageHandler.FollowRedirect"/>
+            is also <c>true</c>. Default value is <c>false</c>.
+            </summary>
+            <remarks>
+            This option only takes effect when <see cref="P:Google.Apis.Http.ConfigurableMessageHandler.FollowRedirect"/> is <c>true</c> and supports cross-origin
+            media redirects such as <c>MapsPlaces.v1</c> <c>Places.Photos.GetMedia</c>
+            (<c>places.googleapis.com</c> to <c>lh3.googleusercontent.com</c>). Cross-origin redirects are restricted to
+            bodyless <c>GET</c> and <c>HEAD</c> requests and strip sensitive headers (<c>Authorization</c>,
+            <c>Proxy-Authorization</c>, <c>Cookie</c>, <c>Host</c>, <c>Referer</c>, <c>If-*</c>, <c>x-goog-*</c>
+            auth/encryption/quota/API key headers, metadata headers, and related headers) before sending cross-origin
+            requests. For all subsequent hops, <see cref="F:Google.Apis.Http.ConfigurableMessageHandler.HasCrossedOriginKey"/> is set to <c>true</c> in the request
+            options so execution interceptors can opt out, and
+            <see cref="P:Google.Apis.Http.HandleUnsuccessfulResponseArgs.HasCrossedOrigin"/> and
+            <see cref="P:Google.Apis.Http.HandleExceptionArgs.HasCrossedOrigin"/> are set to <c>true</c>.
+            </remarks>
         </member>
         <member name="P:Google.Apis.Http.ConfigurableMessageHandler.IsLoggingEnabled">
             <summary>Gets or sets whether logging is enabled. Default value is <c>true</c>.</summary>
@@ -464,14 +488,11 @@
             and unsuccessful response handler or exception handlers when abnormal response or exception occurred.
             </summary>
         </member>
-        <member name="M:Google.Apis.Http.ConfigurableMessageHandler.HandleRedirect(System.Net.Http.HttpResponseMessage)">
+        <member name="M:Google.Apis.Http.ConfigurableMessageHandler.HandleRedirect(System.Net.Http.HttpRequestMessage,System.Net.Http.HttpResponseMessage,System.Uri,System.Int32@,System.Boolean@,System.Uri@)">
             <summary>
-            Handles redirect if the response's status code is redirect, redirects are turned on, and the header has
-            a location.
-            When the status code is <c>303</c> the method on the request is changed to a GET as per the RFC2616 
-            specification. On a redirect, it also removes the <c>Authorization</c> and all <c>If-*</c> request headers.
+            Handles a redirect response when redirects are enabled and the target satisfies redirect policy.
             </summary>
-            <returns> Whether this method changed the request and handled redirect successfully. </returns>
+            <returns>Whether this method updated the request and handled the redirect.</returns>
         </member>
         <member name="T:Google.Apis.Http.StreamInterceptor">
             <summary>
@@ -774,6 +795,11 @@
             <summary>
             HTTP client factory creates configurable HTTP clients. A unique HTTP client should be created for each service.
             </summary>
+            <remarks>
+            Custom <see cref="T:Google.Apis.Http.IHttpClientFactory"/> implementations should disable automatic HTTP redirects on the
+            underlying <see cref="T:System.Net.Http.HttpMessageHandler"/> (for example,
+            <see cref="P:System.Net.Http.HttpClientHandler.AllowAutoRedirect"/> set to <c>false</c>).
+            </remarks>
         </member>
         <member name="M:Google.Apis.Http.IHttpClientFactory.CreateHttpClient(Google.Apis.Http.CreateHttpClientArgs)">
             <summary>Creates a new configurable HTTP client.</summary>
@@ -798,6 +824,12 @@
         </member>
         <member name="P:Google.Apis.Http.HandleExceptionArgs.CancellationToken">
             <summary>Gets or sets the request's cancellation token.</summary>
+        </member>
+        <member name="P:Google.Apis.Http.HandleExceptionArgs.HasCrossedOrigin">
+            <summary>
+            Gets or sets a value indicating whether the request has followed a redirect to a different origin than
+            its initial request URI.
+            </summary>
         </member>
         <member name="T:Google.Apis.Http.IHttpExceptionHandler">
             <summary>Exception handler is invoked when an exception is thrown during a HTTP request.</summary>
@@ -846,6 +878,12 @@
         </member>
         <member name="P:Google.Apis.Http.HandleUnsuccessfulResponseArgs.CancellationToken">
             <summary>Gets or sets the request's cancellation token.</summary>
+        </member>
+        <member name="P:Google.Apis.Http.HandleUnsuccessfulResponseArgs.HasCrossedOrigin">
+            <summary>
+            Gets or sets a value indicating whether the request has followed a redirect to a different origin than
+            its initial request URI.
+            </summary>
         </member>
         <member name="T:Google.Apis.Http.IHttpUnsuccessfulResponseHandler">
             <summary>
@@ -1962,6 +2000,37 @@
             <summary>
             Patch URI quirks in System.Uri. See class summary for details.
             </summary>
+        </member>
+        <member name="T:Google.Apis.Util.UriUtilities">
+            <summary>
+            URI and origin comparison helpers.
+            </summary>
+        </member>
+        <member name="M:Google.Apis.Util.UriUtilities.IsHttpOrHttpsScheme(System.Uri)">
+            <summary>
+            Returns <c>true</c> if <paramref name="uri"/> is an absolute HTTP or HTTPS URI.
+            </summary>
+            <param name="uri">The URI to inspect. May be <c>null</c>.</param>
+            <returns><c>true</c> if <paramref name="uri"/> is an absolute <c>http</c> or <c>https</c> URI; otherwise <c>false</c>.</returns>
+        </member>
+        <member name="M:Google.Apis.Util.UriUtilities.AreSameOrigin(System.Uri,System.Uri)">
+            <summary>
+            Returns <c>true</c> if <paramref name="first"/> and <paramref name="second"/> share the same
+            HTTP/HTTPS scheme, canonical IDN host, and valid port.
+            </summary>
+            <param name="first">The first URI to compare. May be <c>null</c>.</param>
+            <param name="second">The second URI to compare. May be <c>null</c>.</param>
+            <returns><c>true</c> if both URIs are absolute HTTP/HTTPS URIs with the same scheme, IDN host, and positive port; otherwise <c>false</c>.</returns>
+        </member>
+        <member name="M:Google.Apis.Util.UriUtilities.FormatOrigin(System.Uri)">
+            <summary>
+            Formats an absolute URI as <c>scheme://host[:port]</c>, preserving IPv6 brackets and omitting
+            user information, path, query, and fragment.
+            </summary>
+            <param name="uri">The absolute URI to format. Must not be <c>null</c>.</param>
+            <returns>The formatted origin string without user information, path, query, or fragment.</returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when <paramref name="uri"/> is <c>null</c>.</exception>
+            <exception cref="T:System.ArgumentException">Thrown when <paramref name="uri"/> is not an absolute URI.</exception>
         </member>
         <member name="T:Google.Apis.Util.Utilities">
             <summary>A utility class which contains helper methods and extension methods.</summary>

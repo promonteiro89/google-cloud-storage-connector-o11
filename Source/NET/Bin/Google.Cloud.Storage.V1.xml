@@ -3641,22 +3641,13 @@
         <member name="M:Google.Cloud.Storage.V1.UrlSigner.FromBlobSigner(Google.Cloud.Storage.V1.UrlSigner.IBlobSigner)">
             <summary>
             Creates a new <see cref="T:Google.Cloud.Storage.V1.UrlSigner"/> instance for a custom blob signer.
+            <para>
+            Note: The Universe Domain used for signing defaults to "googleapis.com" for this method and does
+            not rely on a Universe specified in credentials.
+            </para>
             </summary>
             <param name="signer">The blob signer to use. Must not be null.</param>
             <returns>A new <see cref="T:Google.Cloud.Storage.V1.UrlSigner"/> using the specified blob signer.</returns>
-        </member>
-        <member name="M:Google.Cloud.Storage.V1.UrlSigner.FromBlobSignerAsyncProvider(System.Func{System.Threading.Tasks.Task{Google.Cloud.Storage.V1.UrlSigner.IBlobSigner}})">
-            <summary>
-            Creates a new <see cref="T:Google.Cloud.Storage.V1.UrlSigner"/> instance for a custom blob signer obtained
-            from the given blob signer provider.
-            Note the provider will be only called once, and the returned blob signer will be reused
-            for subsequent signing operations with this URL signer.
-            </summary>
-            <param name="signerAsyncProvider">
-            The blob signer async provider to use. Must not be null.
-            When called, must not return a null reference or a task which completes with a null result.
-            </param>
-            <returns>A new <see cref="T:Google.Cloud.Storage.V1.UrlSigner"/> that will use a blob signer obtained from the specified provider function.</returns>
         </member>
         <member name="M:Google.Cloud.Storage.V1.UrlSigner.WithClock(Google.Api.Gax.IClock)">
             <summary>
@@ -3859,6 +3850,13 @@
             A port to be used by the <see cref="T:Google.Cloud.Storage.V1.UrlSigner"/> signing operations if
             <see cref="P:Google.Cloud.Storage.V1.UrlSigner.Options.ExplicitPort"/> is null. May be null in which case
             no port will be used.
+            </summary>
+        </member>
+        <member name="T:Google.Cloud.Storage.V1.UrlSigner.DefaultOptionsOverridesProvider">
+            <summary>
+            Class to allow <see cref="T:Google.Cloud.Storage.V1.UrlSigner"/> to obtain <see cref="T:Google.Cloud.Storage.V1.UrlSigner.DefaultOptionsOverrides"/>
+            either synchronously or asynchronously (for example, when fetching the universe domain
+            from the Compute Engine metadata server).
             </summary>
         </member>
         <member name="T:Google.Cloud.Storage.V1.UrlSigner.HmacBlobSigner">
